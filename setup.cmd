@@ -1,8 +1,14 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup.ps1"
+title MathGenerator Setup
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup.ps1" %*
 set "RESULT=%ERRORLEVEL%"
-if not "%RESULT%"=="0" echo Setup failed.
-if "%RESULT%"=="0" echo Setup completed. Restart applications to refresh PATH.
+echo.
+if "%RESULT%"=="0" (
+    echo Setup completed.
+ ) else (
+    echo Setup failed. Exit code: %RESULT%
+ )
 pause
 exit /b %RESULT%

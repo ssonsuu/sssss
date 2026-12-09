@@ -1,60 +1,56 @@
+param([switch]$SkipLatex)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-function Add-UserPath([string]$dir) {
-    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { throw "Missing directory: $dir" }
-    $dir = (Resolve-Path -LiteralPath $dir).Path.TrimEnd('\')
-    $old = [Environment]::GetEnvironmentVariable('Path','User')
-    $rest = @($old -split ';' | Where-Object { $_ -and $_.Trim().TrimEnd('\') -ne $dir })
-    [Environment]::SetEnvironmentVariable('Path', ((@($dir)+$rest) -join ';'), 'User')
-    $saved = [Environment]::GetEnvironmentVariable('Path','User')
-    if (($saved -split ';') -notcontains $dir) { throw "PATH write failed: $dir" }
-    $env:Path = (@($dir)+@($env:Path -split ';' | Where-Object { $_ -and $_.TrimEnd('\') -ne $dir })) -join ';'
-    Write-Host "[PATH SAVED] $dir"
-}
-function Invoke-Checked([string]$exe, [string[]]$arguments) {
-    & $exe @arguments
-    if ($LASTEXITCODE -ne 0) { throw "Command failed: $exe $arguments ($LASTEXITCODE)" }
-}
-function Find-Python {
-    $candidates = @("$PSScriptRoot\.venv\Scripts\python.exe", "$PSScriptRoot\venv\Scripts\python.exe")
-    if (Get-Command py.exe -ErrorAction SilentlyContinue) {
-        # Listing installed runtimes does not request an automatic installation.
-        try { $candidates += @(& py -0p 2>$null | ForEach-Object { if ($_ -match '([A-Za-z]:\\.*python\.exe)\s*$') { $Matches[1] } }) } catch {}
-    }
-    $candidates += @(Get-Command python.exe -All -ErrorAction SilentlyContinue | ForEach-Object Source)
-    foreach ($root in @("$env:LOCALAPPDATA\Python", "$env:LOCALAPPDATA\Programs\Python", $env:ProgramFiles, 'C:\')) {
-        if ($root -and (Test-Path $root)) { $candidates += @(Get-ChildItem $root -Directory -Filter 'Python*' -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'python.exe' }) }
-    }
-    foreach ($p in ($candidates | Select-Object -Unique)) {
-        if ($p -and $p -notlike '*\WindowsApps\*' -and (Test-Path -LiteralPath $p -PathType Leaf)) {
-            try { & $p -c 'import sys; assert sys.version_info.major == 3' 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { return $p } } catch {}
+. (Join-Path $PSScriptRoot 'setup_common.ps1')
+try {
+    Write-Host '[1/5] Locate existing Python (no Python download)'
+    Refresh-Path
+    $info = Find-Python
+    if (-not $info) { $info = Get-PythonInfo ((Read-Host 'Full path to existing python.exe').Trim().Trim('"')) }
+    if (-not $info) { throw 'Existing Python 3.10+ with tkinter is required.' }
+    $base = Get-PythonInfo $info.base_executable
+    if (-not $base) { throw 'Base interpreter is unavailable.' }
+    Invoke-Checked $base.executable @('-c','import tkinter')
+    Write-Host '[2/5] Configure base Python and pip'
+    Invoke-Checked $base.executable @('-m','ensurepip','--upgrade','--default-pip')
+    $scripts = $base.scripts
+    $pip = Join-Path $scripts 'pip.exe'
+    if (-not (Test-Path -LiteralPath $pip -PathType Leaf)) {
+        $userPip = Join-Path $base.user_scripts 'pip.exe'
+        if (Test-Path -LiteralPath $userPip -PathType Leaf) { $scripts = $base.user_scripts; $pip = $userPip }
+        else {
+            Invoke-Checked $base.executable @('-m','pip','install','--force-reinstall','pip')
+            if (-not (Test-Path -LiteralPath $pip -PathType Leaf) -and (Test-Path -LiteralPath $userPip -PathType Leaf)) { $scripts = $base.user_scripts; $pip = $userPip }
         }
     }
-    return $null
-}
-try {
-    $python = Find-Python
-    if (-not $python) { $python = (Read-Host 'Enter full path to existing python.exe').Trim().Trim('"') }
-    if (-not (Test-Path -LiteralPath $python -PathType Leaf) -or $python -like '*\WindowsApps\*') { throw 'Existing Python executable required.' }
-    $base = & $python -c 'import sys; print(sys._base_executable)'
-    if ($LASTEXITCODE -ne 0 -or -not $base) { throw 'Cannot locate base Python.' }
-    $base = (Resolve-Path -LiteralPath $base).Path
-    Invoke-Checked $base @('-m','ensurepip','--upgrade','--default-pip')
-    $scripts = & $base -c "import sysconfig; print(sysconfig.get_path('scripts'))"
-    if ($LASTEXITCODE -ne 0 -or -not $scripts) { throw 'Cannot locate Scripts.' }
-    if (-not (Test-Path (Join-Path $scripts 'pip.exe'))) { Invoke-Checked $base @('-m','pip','install','--force-reinstall','pip') }
-    if (-not (Test-Path (Join-Path $scripts 'pip.exe'))) { throw 'Global pip.exe missing.' }
+    if (-not (Test-Path -LiteralPath $pip -PathType Leaf)) { throw 'pip.exe missing after repair.' }
+    Invoke-Checked $pip @('--version')
     Add-UserPath $scripts
-    Add-UserPath (Split-Path $base -Parent)
-    $venv = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
-    $valid = $false
-    if (Test-Path $venv) { try { & $venv -c 'import sys' 2>$null | Out-Null; $valid = ($LASTEXITCODE -eq 0) } catch {} }
-    if (-not $valid) { Invoke-Checked $base @('-m','venv', (Join-Path $PSScriptRoot '.venv')) }
+    Add-UserPath (Split-Path $base.executable -Parent)
+    Write-Host '[3/5] Create or reuse project virtual environment'
+    $venvDir = Join-Path $PSScriptRoot '.venv'
+    $venv = Join-Path $venvDir 'Scripts\python.exe'
+    $vi = Get-PythonInfo $venv
+    if (-not $vi -or -not $vi.is_venv) {
+        if (Test-Path -LiteralPath $venvDir) {
+            $backup = "$venvDir.backup-$(Get-Date -Format yyyyMMdd-HHmmss)-$PID"
+            Move-Item -LiteralPath $venvDir -Destination $backup
+            Write-Host "Old virtual environment preserved: $backup"
+        }
+        Invoke-Checked $base.executable @('-m','venv',$venvDir)
+    }
     Invoke-Checked $venv @('-m','ensurepip','--upgrade','--default-pip')
-    Invoke-Checked $venv @('-m','pip','install','-r','requirements.txt')
+    Invoke-Checked $venv @('-m','pip','install','-r',(Join-Path $PSScriptRoot 'requirements.txt'))
+    Invoke-Checked $venv @('-m','pip','check')
     Invoke-Checked $venv @('-c','import tkinter; import sympy')
-    & (Join-Path $PSScriptRoot 'install_miktex.ps1')
-    if (-not $?) { throw 'LaTeX setup failed.' }
-    Write-Host 'Setup completed. Restart PyCharm to refresh PATH.'
+    Write-Host '[4/5] Configure LaTeX'
+    if (-not $SkipLatex) { & (Join-Path $PSScriptRoot 'install_miktex.ps1') }
+    else { Write-Host 'LaTeX setup skipped by request.' }
+    Write-Host '[5/5] Verify environment'
+    Invoke-Checked $base.executable @('--version')
+    Invoke-Checked $venv @('-m','pip','--version')
+    Notify-Environment
+    Write-Host "Project interpreter: $venv"
+    Write-Host 'Setup completed. Restart PyCharm and select the project interpreter.' -ForegroundColor Green
     exit 0
 } catch { Write-Host $_ -ForegroundColor Red; exit 1 }

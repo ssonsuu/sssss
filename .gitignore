@@ -30,3 +30,6 @@ build/
 dist/
 *.spec
 release/
+
+.venv.backup-*/
+*.exe
