@@ -1,0 +1,52 @@
+{
+    "1208": [
+        {
+            "count": "5",
+            "domain": "非零整數 [-5,5]",
+            "algebra": "x",
+            "pool": "x,1",
+            "template": "s(asa)s(asa)",
+            "probability": "1",
+            "random_mode": "偽隨機",
+            "seed": "",
+            "balanced_targets": "x",
+            "symbol_table": "{\"*\": [\"number\", \"非零整數 [-5,5]\"], \"e\": [\"number\", \"{-1}\"], \"n\": [\"number\", \"正整數 [1,10]\"], \"x\": [\"algebra\", \"x\"]}"
+        },
+        {
+            "count": "5",
+            "domain": "非零整數 [-5,5]",
+            "algebra": "x",
+            "pool": "x,1",
+            "template": "s(asa)s(asa)s(asa)",
+            "probability": "0.8",
+            "random_mode": "偽隨機",
+            "seed": "",
+            "balanced_targets": "x",
+            "symbol_table": "{\"*\": [\"number\", \"非零整數 [-5,5]\"], \"e\": [\"number\", \"{-1}\"], \"n\": [\"number\", \"正整數 [1,10]\"], \"x\": [\"algebra\", \"x\"]}"
+        },
+        {
+            "count": "5",
+            "domain": "非零整數 [-5,5]",
+            "algebra": "x",
+            "pool": "x,1",
+            "template": "s(as(s(asa)sa)sa)",
+            "probability": "0.8",
+            "random_mode": "偽隨機",
+            "seed": "",
+            "balanced_targets": "x",
+            "symbol_table": "{\"*\": [\"number\", \"非零整數 [-5,5]\"], \"e\": [\"number\", \"{-1}\"], \"n\": [\"number\", \"正整數 [1,10]\"], \"x\": [\"algebra\", \"x\"]}"
+        },
+        {
+            "count": "5",
+            "domain": "非零整數 [-5,5]",
+            "algebra": "x",
+            "pool": "x,1",
+            "template": "e^n(as(s(asa)sa)sa)",
+            "probability": "0.8",
+            "random_mode": "偽隨機",
+            "seed": "",
+            "balanced_targets": "x",
+            "symbol_table": "{\"*\": [\"number\", \"非零整數 [-5,5]\"], \"e\": [\"number\", \"{-1}\"], \"n\": [\"number\", \"正整數 [1,10]\"], \"x\": [\"algebra\", \"x\"]}"
+        }
+    ]
+}

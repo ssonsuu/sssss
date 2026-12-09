@@ -1,0 +1,86 @@
+{
+    "asd": {
+        "count": "20",
+        "domain": "非零整數 [-5,5]",
+        "algebra": "x",
+        "pool": "x,1,y",
+        "template": "ax+ax+ax+ax",
+        "probability": "0.8",
+        "random_mode": "真隨機",
+        "seed": "",
+        "balanced_targets": "",
+        "symbol_table": ""
+    },
+    "拆括號1": {
+        "count": "20",
+        "domain": "非零整數 [-5,5]",
+        "algebra": "x",
+        "pool": "x,1",
+        "template": "(axsax)s(axsax)s(axsax)",
+        "probability": "0.8",
+        "random_mode": "偽隨機",
+        "seed": "",
+        "balanced_targets": "x",
+        "symbol_table": ""
+    },
+    "拆括號 純數 3": {
+        "count": "5",
+        "domain": "非零整數 [-5,5]",
+        "algebra": "x",
+        "pool": "x,1",
+        "template": "s(as(s(asa)sa)sa)",
+        "probability": "0.8",
+        "random_mode": "偽隨機",
+        "seed": "",
+        "balanced_targets": "x",
+        "symbol_table": "{\"*\": [\"number\", \"非零整數 [-5,5]\"], \"e\": [\"number\", \"{-1}\"], \"n\": [\"number\", \"正整數 [1,10]\"], \"x\": [\"algebra\", \"x\"]}"
+    },
+    "拆括號 純數 2": {
+        "count": "5",
+        "domain": "非零整數 [-5,5]",
+        "algebra": "x",
+        "pool": "x,1",
+        "template": "s(asa)s(asa)s(asa)",
+        "probability": "0.8",
+        "random_mode": "偽隨機",
+        "seed": "",
+        "balanced_targets": "x",
+        "symbol_table": "{\"*\": [\"number\", \"非零整數 [-5,5]\"], \"e\": [\"number\", \"{-1}\"], \"n\": [\"number\", \"正整數 [1,10]\"], \"x\": [\"algebra\", \"x\"]}"
+    },
+    "拆括號 純數,(-1)n 3": {
+        "count": "5",
+        "domain": "非零整數 [-5,5]",
+        "algebra": "x",
+        "pool": "x,1",
+        "template": "e^n(as(s(asa)sa)sa)",
+        "probability": "0.8",
+        "random_mode": "偽隨機",
+        "seed": "",
+        "balanced_targets": "x",
+        "symbol_table": "{\"*\": [\"number\", \"非零整數 [-5,5]\"], \"e\": [\"number\", \"{-1}\"], \"n\": [\"number\", \"正整數 [1,10]\"], \"x\": [\"algebra\", \"x\"]}"
+    },
+    "拆括號 純數 2層 3*2項": {
+        "count": "5",
+        "domain": "非零整數 [-5,5]",
+        "algebra": "x",
+        "pool": "x,1",
+        "template": "s(asa)s(asa)s(asa)",
+        "probability": "0.8",
+        "random_mode": "偽隨機",
+        "seed": "",
+        "balanced_targets": "x",
+        "symbol_table": "{\"*\": [\"number\", \"非零整數 [-5,5]\"], \"e\": [\"number\", \"{-1}\"], \"n\": [\"number\", \"正整數 [1,10]\"], \"x\": [\"algebra\", \"x\"]}"
+    },
+    "拆括號2層 純數 2*2項": {
+        "count": "5",
+        "domain": "非零整數 [-5,5]",
+        "algebra": "x",
+        "pool": "x,1",
+        "template": "s(asa)s(asa)",
+        "probability": "1",
+        "random_mode": "偽隨機",
+        "seed": "",
+        "balanced_targets": "x",
+        "symbol_table": "{\"*\": [\"number\", \"非零整數 [-5,5]\"], \"e\": [\"number\", \"{-1}\"], \"n\": [\"number\", \"正整數 [1,10]\"], \"x\": [\"algebra\", \"x\"]}"
+    }
+}
